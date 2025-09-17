@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elegant Todo List</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            500: '#4a69bd',
+                            600: '#3c5aa6',
+                            700: '#1e3c72'
+                        },
+                        gradientFrom: '#6a11cb',
+                        gradientTo: '#2575fc'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom styles for scrollbar and progress bar animation */
+        .todo-list::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .todo-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        .todo-list::-webkit-scrollbar-thumb {
+            background: #c2c2c2;
+            border-radius: 10px;
+        }
+        
+        .todo-list::-webkit-scrollbar-thumb:hover {
+            background: #a0a0a0;
+        }
+        
+        .progress-fill {
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(74, 105, 189, 0.4);
+        }
+        
+        /* Animation for todo items */
+        .todo-item {
+            transition: all 0.3s;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-[#6a11cb] to-[#2575fc] p-5 flex justify-center items-center">
+    <div class="w-full max-w-4xl bg-white bg-opacity-95 rounded-2xl shadow-xl overflow-hidden backdrop-filter backdrop-blur-sm">
+        <header class="bg-gradient-to-r from-[#4a69bd] to-[#6a89cc] text-white py-6 text-center relative">
+            <div class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-[#1e3c72] to-[#2a5298]"></div>
+            <h1 class="text-3xl font-bold mb-2 drop-shadow-md"><i class="fas fa-tasks mr-2"></i> Todo Master</h1>
+            <p class="text-base opacity-90">Organize your tasks efficiently</p>
+        </header>
+        
+        <div class="flex flex-col md:flex-row">
+            <!-- Left Panel -->
+            <div class="w-full md:w-2/5 bg-gray-50 p-6 border-r border-gray-200">
+                <div class="mb-6">
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="todoInput" placeholder="Add a new task..." class="flex-1 px-5 py-3 border-2 border-gray-200 rounded-xl text-base shadow-sm focus:outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-200 transition-all">
+                        <button id="addBtn" class="px-5 py-3 bg-primary-500 text-white font-semibold rounded-xl cursor-pointer transition-all hover:bg-primary-600 hover:-translate-y-0.5 shadow-md hover:shadow-lg flex items-center justify-center gap-2"><i class="fas fa-plus"></i> Add</button>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col gap-3 mb-6">
+                    <button class="filter-btn flex items-center gap-3 bg-primary-100 text-primary-500 px-5 py-3 text-left rounded-xl transition-all shadow-md">
+                        <i class="fas fa-list text-xl w-6"></i> All Tasks
+                    </button>
+                    <button class="filter-btn flex items-center gap-3 bg-transparent text-gray-600 px-5 py-3 text-left rounded-xl transition-all hover:bg-gray-100">
+                        <i class="fas fa-circle text-xl w-6"></i> To Do
+                    </button>
+                    <button class="filter-btn flex items-center gap-3 bg-transparent text-gray-600 px-5 py-3 text-left rounded-xl transition-all hover:bg-gray-100">
+                        <i class="fas fa-check-circle text-xl w-6"></i> Completed
+                    </button>
+                </div>
+                
+                <div class="mb-6">
+                    <div class="flex items-center bg-white rounded-xl px-4 py-2 shadow-sm">
+                        <i class="fas fa-search text-gray-500 text-lg"></i>
+                        <input type="text" placeholder="Search tasks..." class="w-full px-3 py-3 border-none focus:outline-none focus:ring-0">
+                    </div>
+                </div>
+                
+                <div class="bg-white p-5 rounded-xl mb-6 shadow-sm">
+                    <div class="flex justify-between mb-2 text-sm text-gray-600">
+                        <span>Progress</span>
+                        <span>25%</span>
+                    </div>
+                    <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="progress-fill h-full bg-gradient-to-r from-[#4a69bd] to-[#6a89cc] rounded-full" style="width: 25%"></div>
+                    </div>
+                    <div class="flex justify-between mt-2 text-sm text-gray-600">
+                        <span>5 tasks</span>
+                        <span>1 completed</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Panel -->
+            <div class="w-full md:w-3/5 p-6">
+                <div class="todo-list max-h-96 overflow-y-auto pr-1">
+                    <div class="todo-item flex items-center p-4 bg-white rounded-xl mb-4 shadow-sm border-l-4 border-primary-500 hover:-translate-y-0.5 hover:shadow-md">
+                        <input type="checkbox" class="todo-checkbox w-5 h-5 mr-4 accent-primary-500 cursor-pointer">
+                        <div class="flex-1">
+                            <div class="todo-text text-base font-medium mb-1">Learn ReactJS basics</div>
+                            <div class="todo-date text-xs text-gray-500">Added: Jun 12, 2023 | Updated: Jun 13, 2023</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="action-btn edit p-2 text-gray-500 rounded-lg hover:bg-gray-100 hover:text-primary-500"><i class="fas fa-edit"></i></button>
+                            <button class="action-btn delete p-2 text-gray-500 rounded-lg hover:bg-gray-100 hover:text-red-500"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="todo-item flex items-center p-4 bg-white rounded-xl mb-4 shadow-sm border-l-4 border-primary-500 hover:-translate-y-0.5 hover:shadow-md">
+                        <input type="checkbox" class="todo-checkbox w-5 h-5 mr-4 accent-primary-500 cursor-pointer">
+                        <div class="flex-1">
+                            <div class="todo-text text-base font-medium mb-1">Practice ReactJS</div>
+                            <div class="todo-date text-xs text-gray-500">Added: Jun 13, 2023</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="action-btn edit p-2 text-gray-500 rounded-lg hover:bg-gray-100 hover:text-primary-500"><i class="fas fa-edit"></i></button>
+                            <button class="action-btn delete p-2 text-gray-500 rounded-lg hover:bg-gray-100 hover:text-red-500"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="todo-item completed flex items-center p-4 bg-white rounded-xl mb-4 shadow-sm border-l-4 border-green-500 opacity-85 hover:-translate-y-0.5 hover:shadow-md">
+                        <input type="checkbox" class="todo-checkbox w-5 h-5 mr-4 accent-primary-500 cursor-pointer" checked>
+                        <div class="flex-1">
+                            <div class="todo-text text-base font-medium mb-1 line-through text-gray-500">Learn Redux</div>
+                            <div class="todo-date text-xs text-gray-500">Added: Jun 10, 2023 | Updated: Jun 15, 2023</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="action-btn edit p-2 text-gray-500 rounded-lg hover:bg-gray-100 hover:text-primary-500"><i class="fas fa-edit"></i></button>
+                            <button class="action-btn delete p-2 text-gray-500 rounded-lg hover:bg-gray-100 hover:text-red-500"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="todo-item flex items-center p-4 bg-white rounded-xl mb-4 shadow-sm border-l-4 border-primary-500 hover:-translate-y-0.5 hover:shadow-md">
+                        <input type="checkbox" class="todo-checkbox w-5 h-5 mr-4 accent-primary-500 cursor-pointer">
+                        <div class="flex-1">
+                            <div class="todo-text text-base font-medium mb-1">Code portfolio in React</div>
+                            <div class="todo-date text-xs text-gray-500">Added: Jun 14, 2023</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="action-btn edit p-2 text-gray-500 rounded-lg hover:bg-gray-100 hover:text-primary-500"><i class="fas fa-edit"></i></button>
+                            <button class="action-btn delete p-2 text-gray-500 rounded-lg hover:bg-gray-100 hover:text-red-500"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                    
+                    <div class="todo-item flex items-center p-4 bg-white rounded-xl mb-4 shadow-sm border-l-4 border-primary-500 hover:-translate-y-0.5 hover:shadow-md">
+                        <input type="checkbox" class="todo-checkbox w-5 h-5 mr-4 accent-primary-500 cursor-pointer">
+                        <div class="flex-1">
+                            <div class="todo-text text-base font-medium mb-1">Learn React Native</div>
+                            <div class="todo-date text-xs text-gray-500">Added: Jun 15, 2023</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="action-btn edit p-2 text-gray-500 rounded-lg hover:bg-gray-100 hover:text-primary-500"><i class="fas fa-edit"></i></button>
+                            <button class="action-btn delete p-2 text-gray-500 rounded-lg hover:bg-gray-100 hover:text-red-500"><i class="fas fa-trash"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer class="flex flex-col sm:flex-row justify-between items-center bg-gray-50 p-5 border-t border-gray-200 gap-4">
+            <div>
+                <span class="text-gray-700">4 tasks to do, 1 completed</span>
+            </div>
+            <div class="flex gap-3">
+                <button class="delete-all px-4 py-2 bg-red-400 text-white font-semibold rounded-xl flex items-center gap-2 hover:bg-red-500 transition-colors shadow-md hover:shadow-lg"><i class="fas fa-check-circle"></i> Clear Completed</button>
+                <button class="delete-completed px-4 py-2 bg-red-500 text-white font-semibold rounded-xl flex items-center gap-2 hover:bg-red-600 transition-colors shadow-md hover:shadow-lg"><i class="fas fa-trash"></i> Delete All</button>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const todoInput = document.getElementById('todoInput');
+            const addBtn = document.getElementById('addBtn');
+            const todoList = document.querySelector('.todo-list');
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const progressFill = document.querySelector('.progress-fill');
+            const progressText = document.querySelectorAll('.progress-text span');
+            const stats = document.querySelectorAll('.stats span');
+            const footerStats = document.querySelector('footer span');
+            const deleteButtons = document.querySelectorAll('.delete-all, .delete-completed');
+            
+            // Sample tasks data
+            let tasks = [
+                { id: 1, text: "Learn ReactJS basics", completed: false, createdAt: "Jun 12, 2023", updatedAt: "Jun 13, 2023" },
+                { id: 2, text: "Practice ReactJS", completed: false, createdAt: "Jun 13, 2023", updatedAt: "" },
+                { id: 3, text: "Learn Redux", completed: true, createdAt: "Jun 10, 2023", updatedAt: "Jun 15, 2023" },
+                { id: 4, text: "Code portfolio in React", completed: false, createdAt: "Jun 14, 2023", updatedAt: "" },
+                { id: 5, text: "Learn React Native", completed: false, createdAt: "Jun 15, 2023", updatedAt: "" }
+            ];
+            
+            // Update progress
+            function updateProgress() {
+                const totalTasks = tasks.length;
+                const completedTasks = tasks.filter(task => task.completed).length;
+                const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+                
+                progressFill.style.width = `${progress}%`;
+                progressText[1].textContent = `${progress}%`;
+                stats[0].textContent = `${totalTasks} tasks`;
+                stats[1].textContent = `${completedTasks} completed`;
+                footerStats.textContent = `${totalTasks - completedTasks} tasks to do, ${completedTasks} completed`;
+            }
+            
+            // Add new task
+            addBtn.addEventListener('click', function() {
+                if (todoInput.value.trim() !== '') {
+                    const newTask = {
+                        id: tasks.length + 1,
+                        text: todoInput.value.trim(),
+                        completed: false,
+                        createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                        updatedAt: ""
+                    };
+                    
+                    tasks.push(newTask);
+                    renderTasks();
+                    todoInput.value = '';
+                    updateProgress();
+                }
+            });
+            
+            // Allow adding task with Enter key
+            todoInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addBtn.click();
+                }
+            });
+            
+            // Filter buttons
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    filterBtns.forEach(b => b.classList.remove('bg-primary-100', 'text-primary-500', 'shadow-md'));
+                    filterBtns.forEach(b => b.classList.add('bg-transparent', 'text-gray-600', 'shadow-none'));
+                    
+                    this.classList.remove('bg-transparent', 'text-gray-600', 'shadow-none');
+                    this.classList.add('bg-primary-100', 'text-primary-500', 'shadow-md');
+                    
+                    // Filter functionality would go here
+                });
+            });
+            
+            // Delete buttons
+            deleteButtons[0].addEventListener('click', function() {
+                tasks = tasks.filter(task => !task.completed);
+                renderTasks();
+                updateProgress();
+            });
+            
+            deleteButtons[1].addEventListener('click', function() {
+                tasks = [];
+                renderTasks();
+                updateProgress();
+            });
+            
+            // Render tasks
+            function renderTasks() {
+                todoList.innerHTML = '';
+                
+                if (tasks.length === 0) {
+                    todoList.innerHTML = `
+                        <div class="empty-state text-center py-10 px-5 text-gray-500">
+                            <i class="fas fa-clipboard-list text-5xl opacity-50 mb-4"></i>
+                            <p class="text-lg">No tasks yet. Add a new task to get started!</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                tasks.forEach(task => {
+                    const taskElement = document.createElement('div');
+                    taskElement.className = `todo-item flex items-center p-4 bg-white rounded-xl mb-4 shadow-sm border-l-4 ${task.completed ? 'border-green-500 opacity-85' : 'border-primary-500'} hover:-translate-y-0.5 hover:shadow-md transition-all`;
+                    taskElement.innerHTML = `
+                        <input type="checkbox" class="todo-checkbox w-5 h-5 mr-4 accent-primary-500 cursor-pointer" ${task.completed ? 'checked' : ''}>
+                        <div class="flex-1">
+                            <div class="todo-text text-base font-medium mb-1 ${task.completed ? 'line-through text-gray-500' : ''}">${task.text}</div>
+                            <div class="todo-date text-xs text-gray-500">Added: ${task.createdAt} ${task.updatedAt ? '| Updated: ' + task.updatedAt : ''}</div>
+                        </div>
+                        <div class="flex gap-2">
+                            <button class="action-btn edit p-2 text-gray-500 rounded-lg hover:bg-gray-100 hover:text-primary-500"><i class="fas fa-edit"></i></button>
+                            <button class="action-btn delete p-2 text-gray-500 rounded-lg hover:bg-gray-100 hover:text-red-500"><i class="fas fa-trash"></i></button>
+                        </div>
+                    `;
+                    
+                    // Toggle completion
+                    const checkbox = taskElement.querySelector('.todo-checkbox');
+                    checkbox.addEventListener('change', function() {
+                        task.completed = this.checked;
+                        task.updatedAt = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                        
+                        if (task.completed) {
+                            taskElement.classList.add('border-green-500', 'opacity-85');
+                            taskElement.querySelector('.todo-text').classList.add('line-through', 'text-gray-500');
+                        } else {
+                            taskElement.classList.remove('border-green-500', 'opacity-85');
+                            taskElement.querySelector('.todo-text').classList.remove('line-through', 'text-gray-500');
+                        }
+                        
+                        updateProgress();
+                    });
+                    
+                    // Delete task
+                    const deleteBtn = taskElement.querySelector('.action-btn.delete');
+                    deleteBtn.addEventListener('click', function() {
+                        tasks = tasks.filter(t => t.id !== task.id);
+                        renderTasks();
+                        updateProgress();
+                    });
+                    
+                    todoList.appendChild(taskElement);
+                });
+            }
+            
+            // Initial render
+            renderTasks();
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
